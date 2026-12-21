@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Student Companion System</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #dfeaf1;
+            color: #243447;
+        }
+
+        .page-wrapper {
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 24px 28px 50px;
+        }
+
+        .header {
+            margin-bottom: 18px;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 800;
+            margin: 0 0 6px 0;
+            color: #1d3557;
+        }
+
+        .subtitle {
+            margin: 0;
+            font-size: 13px;
+            color: #5d7285;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.95fr 0.9fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.62);
+            border-radius: 18px;
+            padding: 18px;
+            border: 1px solid rgba(255,255,255,0.7);
+            box-shadow: 0 6px 18px rgba(53, 82, 110, 0.08);
+        }
+
+        .section-title {
+            margin: 0 0 16px 0;
+            font-size: 15px;
+            font-weight: 800;
+            color: #243447;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #243447;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 9px;
+            border: 1px solid #cfdbe5;
+            background: #fdfefe;
+            font-size: 13px;
+            color: #243447;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #8bb9d3;
+            box-shadow: 0 0 0 3px rgba(139, 185, 211, 0.12);
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 4px;
+            font-size: 10px;
+            color: #71869a;
+        }
+
+        .btn-row {
+            margin-top: 12px;
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 11px 16px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #8fc4dd, #6ea9cf);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 14px rgba(116, 174, 208, 0.22);
+            transition: 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .result-panel {
+            min-height: 560px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-panel::before {
+            content: "";
+            position: absolute;
+            right: -35px;
+            top: -35px;
+            width: 130px;
+            height: 130px;
+            background: rgba(173, 216, 255, 0.22);
+            border-radius: 50%;
+        }
+
+        .result-panel::after {
+            content: "";
+            position: absolute;
+            left: -35px;
+            bottom: -40px;
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 210, 220, 0.18);
+            border-radius: 50%;
+        }
+
+        .result-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .mascot-img {
+            width: 170px;
+            margin: 8px auto 8px;
+            display: block;
+        }
+
+        .result-label {
+            margin: 4px 0 10px;
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .confidence-wrap {
+            margin: 8px 0 14px;
+        }
+
+        .confidence-bar {
+            background: #e8edf1;
+            border-radius: 10px;
+            height: 7px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            border-radius: 10px;
+        }
+
+        .confidence-text {
+            display: block;
+            margin-top: 4px;
+            font-size: 11px;
+            color: #556b7c;
+        }
+
+        .advice-box {
+            margin-top: 14px;
+            background: rgba(247, 250, 252, 0.95);
+            border-radius: 12px;
+            padding: 14px;
+            box-shadow: inset 0 0 0 1px rgba(219, 229, 236, 0.9);
+            text-align: left;
+        }
+
+        .advice-title {
+            margin: 0 0 8px 0;
+            font-size: 14px;
+            font-weight: 800;
+            color: #243447;
+        }
+
+        .advice-text {
+            margin: 0;
+            font-size: 12px;
+            line-height: 1.75;
+            color: #415a6b;
+            white-space: pre-line;
+        }
+
+        .ai-panel {
+            min-height: 560px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ai-advice-box {
+            flex: 1;
+            background: rgba(247, 250, 252, 0.95);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: inset 0 0 0 1px rgba(219, 229, 236, 0.9);
+            overflow-y: auto;
+            min-height: 420px;
+            max-height: 420px;
+        }
+
+        .ai-advice-text {
+            font-size: 14px;
+            line-height: 1.5;
+            white-space: pre-line;
+            color: #4c6476;
+            text-align: left;
+        }
+
+        .ai-advice-text ul {
+            margin: 6px 0;
+            padding-left: 18px;
+        }
+
+        .ai-advice-text li {
+            margin-bottom: 6px;
+        }
+
+        .ai-advice-text strong {
+            color: #2c6fb7;
+        }
+
+        .placeholder {
+            text-align: center;
+            padding: 120px 20px 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .placeholder-title {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: #51697b;
+        }
+
+        .placeholder-text {
+            font-size: 13px;
+            line-height: 1.7;
+            color: #6f8393;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+
+        .empty-ai {
+            font-size: 13px;
+            color: #697f90;
+            line-height: 1.7;
+        }
+
+        .error-box {
+            margin-top: 14px;
+            background: #fff1f1;
+            border: 1px solid #f1bcbc;
+            color: #9f2d2d;
+            padding: 14px;
+            border-radius: 12px;
+            text-align: left;
+            font-size: 12px;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 11px;
+        }
+
+        @media (max-width: 1100px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .result-panel,
+            .ai-panel {
+                min-height: auto;
+            }
+
+            .ai-advice-box {
+                max-height: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<?php
+    $resultValue = $result ?? null;
+    $color = '#9ecff0';
+
+    if ($resultValue === 'Low') {
+        $color = '#3e77ac';
+    } elseif ($resultValue === 'Moderate') {
+        $color = '#f0ad4e';
+    } elseif ($resultValue === 'High') {
+        $color = '#f28aa8';
+    }
+?>
+
+<div class="page-wrapper">
+    <div class="header">
+        <h1 class="title">Smart Student Companion System</h1>
+        <p class="subtitle">Enter your lifestyle details to check your stress level and receive supportive advice.</p>
+    </div>
+
+    <div class="main-grid">
+
+        <!-- LEFT CARD -->
+        <div class="card">
+            <h2 class="section-title">Enter Student Data</h2>
+
+            <form method="post" action="<?= base_url('predict') ?>">
+                <div class="form-group">
+                    <label>Study Hours Per Day</label>
+                    <input type="number" name="study" min="0" max="12" step="0.1" required value="<?= esc($formData['study'] ?? '') ?>">
+                    <small>Range: 0.0 to 12.0 hours</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Extracurricular Hours</label>
+                    <input type="number" name="extra" min="0" max="12" step="0.1" required value="<?= esc($formData['extra'] ?? '') ?>">
+                    <small>Range: 0.0 to 12.0 hours</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Sleep Hours Per Day</label>
+                    <input type="number" name="sleep" min="0" max="12" step="0.1" required value="<?= esc($formData['sleep'] ?? '') ?>">
+                    <small>Range: 0.0 to 12.0 hours</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Social Hours Per Day</label>
+                    <input type="number" name="social" min="0" max="12" step="0.1" required value="<?= esc($formData['social'] ?? '') ?>">
+                    <small>Range: 0.0 to 12.0 hours</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Physical Activity Hours</label>
+                    <input type="number" name="physical" min="0" max="12" step="0.1" required value="<?= esc($formData['physical'] ?? '') ?>">
+                    <small>Range: 0.0 to 12.0 hours</small>
+                </div>
+
+                <div class="form-group">
+                    <label>GPA</label>
+                    <input type="number" name="gpa" min="0" max="4" step="0.01" required value="<?= esc($formData['gpa'] ?? '') ?>">
+                    <small>Range: 0.0 to 4.0 GPA</small>
+                </div>
+
+                <div class="btn-row">
+                    <button type="submit" class="btn">Analyze My Stress</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- MIDDLE CARD -->
+        <div class="card result-panel">
+            <h2 class="section-title">Your Stress Check Result</h2>
+
+            <?php if (isset($result) && $result !== 'Error'): ?>
+                <div class="result-content">
+                    <?php if (!empty($mascot)): ?>
+                        <img src="<?= base_url($mascot) ?>" alt="<?= esc($result) ?> mascot" class="mascot-img">
+                    <?php endif; ?>
+
+                    <div class="result-label" style="color: <?= esc($color) ?>;">
+                        <?= strtoupper(esc($result)) ?>
+                    </div>
+
+                    <div class="confidence-wrap">
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" style="width: <?= esc($confidence) ?>%; background: <?= esc($color) ?>;"></div>
+                        </div>
+                        <span class="confidence-text">Confidence: <?= esc($confidence) ?>%</span>
+                    </div>
+
+                    <div class="advice-box">
+                        <h3 class="advice-title">Personalized Advice</h3>
+                        <p class="advice-text"><?= esc($advice ?? '') ?></p>
+                    </div>
+
+                    <form action="<?= base_url('askAI') ?>" method="post" style="margin-top: 12px;">
+                        <input type="hidden" name="result" value="<?= esc($result ?? '') ?>">
+                        <input type="hidden" name="confidence" value="<?= esc($confidence ?? '') ?>">
+                        <input type="hidden" name="study" value="<?= esc($formData['study'] ?? '') ?>">
+                        <input type="hidden" name="extra" value="<?= esc($formData['extra'] ?? '') ?>">
+                        <input type="hidden" name="sleep" value="<?= esc($formData['sleep'] ?? '') ?>">
+                        <input type="hidden" name="social" value="<?= esc($formData['social'] ?? '') ?>">
+                        <input type="hidden" name="physical" value="<?= esc($formData['physical'] ?? '') ?>">
+                        <input type="hidden" name="gpa" value="<?= esc($formData['gpa'] ?? '') ?>">
+
+                        <button type="submit" class="btn">Ask AI Advisor 🤖</button>
+                    </form>
+                </div>
+
+            <?php elseif (isset($result) && $result === 'Error'): ?>
+                <div class="result-content">
+                    <div class="result-label" style="color: #d9534f;">ERROR</div>
+
+                    <div class="error-box">
+                        <strong>Prediction failed.</strong><br>
+                        <?= esc($advice ?? 'Unknown error.') ?>
+                    </div>
+
+                    <?php if (isset($raw_output)): ?>
+                        <div class="error-box">
+                            <strong>Raw Output:</strong><br>
+                            <pre><?= esc($raw_output) ?></pre>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
+            <?php else: ?>
+                <div class="placeholder">
+                    <div class="placeholder-title">Waiting for Analysis</div>
+                    <p class="placeholder-text">
+                        Your stress result and personalized advice will appear here after you submit the form.
+                    </p>
+                </div>
+            <?php endif; ?>
+        </div>
+
+        <!-- RIGHT CARD -->
+        <div class="card ai-panel">
+            <h2 class="section-title">AI Advisor 🤖</h2>
+
+            <?php if (isset($aiAdvice)): ?>
+                <div class="ai-advice-box">
+                    <div class="ai-advice-text"><?= nl2br($aiAdvice) ?></div>
+                </div>
+            <?php else: ?>
+                <div class="ai-advice-box">
+                    <p class="empty-ai">No AI advice yet. Click <strong>Ask AI Advisor</strong> after getting your stress result.</p>
+                </div>
+            <?php endif; ?>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

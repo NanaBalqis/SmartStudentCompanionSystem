@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+vendor/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.log
+/SmartStudentCompanionSystem_Python/data/

@@ -1,0 +1,7 @@
+Feature,Baseline Accuracy,Accuracy After Shuffle,Importance Score
+Study_Hours_Per_Day,0.9925,0.57,0.4225000000000001
+Sleep_Hours_Per_Day,0.9925,0.77,0.22250000000000003
+Physical_Activity_Hours_Per_Day,0.9925,0.8575,0.135
+Social_Hours_Per_Day,0.9925,0.92,0.07250000000000001
+Extracurricular_Hours_Per_Day,0.9925,0.9425,0.050000000000000044
+GPA,0.9925,0.97,0.022500000000000075
