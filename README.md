@@ -1,6 +1,8 @@
 # Smart Student Companion System
 
-Smart Student Companion System is a research prototype that estimates a student's stress level from daily activity and GPA. A CodeIgniter web application collects check-ins and tracks results over time. A Python deep neural network (DNN) classifies each check-in as **Low**, **Moderate**, or **High**.
+Smart Student Companion System is a web-based research prototype for student well-being, based on the paper *DNN-Based Student Stress Detection with LLM-Assisted Personalized Recommendations*. Students enter six academic and lifestyle measures in a CodeIgniter web app. A Python deep neural network (DNN) classifies the check-in as **Low**, **Moderate**, or **High** stress. When enabled, the Gemini API uses the predicted category and check-in context to generate personalized wellness suggestions.
+
+The project pairs an estimated stress category with practical guidance on study habits, time management, sleep, and physical activity. Students can track check-ins over time and use the app’s advisor, study-plan generator, and support resources.
 
 ## Features
 
@@ -23,6 +25,12 @@ Analysis page ← CodeIgniter ← JSON prediction and class probabilities
 ```
 
 The PHP app launches the Python script as a local process. Python takes six numeric arguments in this order: daily study, extracurricular, sleep, social, and physical activity hours, followed by GPA. The model uses a saved MinMax scaler, two ReLU hidden layers, and a softmax output. The JSON response includes the class ID, label, score, and probabilities in Low, Moderate, High order. Gemini supports the advisor and study plan independently of DNN inference.
+
+### Research model
+
+The study used the [Student Lifestyle Dataset on Kaggle](https://www.kaggle.com/datasets/steve1215rogg/student-lifestyle-dataset). The six inputs are daily study hours, extracurricular activity hours, sleep hours, social hours, physical activity hours, and GPA. Preprocessing drops student IDs, removes incomplete and duplicate rows, encodes the three labels, and applies MinMax scaling.
+
+The final NumPy DNN has two fully connected hidden layers with **128 and 64 neurons**, ReLU activations, and a three-class softmax output. The training script uses He initialization, 30% dropout, balanced class weights with weighted cross-entropy, Adam, gradient clipping, and early stopping. The best recorded learning rate was **0.01**.
 
 ## Repository layout
 
@@ -98,6 +106,23 @@ From the repository root, run the preprocessing and upgraded NumPy training scri
 
 Preprocessing removes duplicate and incomplete rows, drops the student identifier, maps the target labels, and scales the six input features. Retraining can replace the bundled model weights, scaler, and experiment outputs. Run it in a separate checkout if you need to retain the original artifacts.
 
-The saved [split experiment](SmartStudentCompanionSystem_Python/models/manual_dnn_split_results.csv) reports **97.5% accuracy** on a 90:10 split and **96.0%** on an 80:20 split. The [upgraded tuning run](SmartStudentCompanionSystem_Python/models/manual_dnn_upgraded_tuning_results.csv) reports **99.25% test accuracy** for its best recorded learning rate. These are exploratory results on the project dataset. The preprocessing script fits the scaler before the split, and the upgraded script selects the best run by test accuracy. For an independent estimate, fit preprocessing on training data only, tune on validation data, and reserve a final test set for one evaluation.
+## Reported research results
 
-The raw and processed student datasets, environment files, and database records stay local. This prototype is intended for research and educational use.
+The paper selected an **80:20 train/test split**, with a validation subset taken from the training portion. Table IV reports the following results for the tuned DNN. The earlier [split experiment](SmartStudentCompanionSystem_Python/models/manual_dnn_split_results.csv) reported 96.00% accuracy for the 80:20 split before the final tuning run.
+
+| Metric | Reported result |
+| --- | ---: |
+| Test accuracy | 99.25% |
+| Precision | 99.00% |
+| Recall | 99.00% |
+| F1-score | 99.00% |
+| Test loss | 0.0322 |
+| Correct predictions | 397 of 400 |
+
+The [saved tuning results](SmartStudentCompanionSystem_Python/models/manual_dnn_upgraded_tuning_results.csv) also record the 99.25% result. These figures describe the project dataset and evaluation procedure. The preprocessing script fits the scaler before splitting, and the upgraded script selects its best run by test accuracy. A follow-up evaluation should fit preprocessing on training data only, tune on validation data, and keep a separate final test set.
+
+### Gemini recommendation evaluation
+
+The paper assessed generated guidance separately through qualitative expert review. It reports that reviewed responses reflected the predicted stress category and lifestyle inputs, gave clear and practical suggestions, and encouraged seeking support when appropriate. The criteria included relevance, personalization, clarity, supportiveness, and safety.
+
+The raw and processed student datasets, environment files, and database records stay local. The prototype is intended for research and educational use. Its inputs are self-reported and its recommendation feature depends on an external API. The stress estimate is for wellness guidance and should not be used for diagnosis or treatment.
